@@ -6,8 +6,8 @@ To create a model all that’s necessary is to create a class that inherits from
 from dippy.core.model import Model, Field
 
 class ExampleModel(Model):
-    id: int
-    name: str = Field(assignable=True)
+	id: int
+	name: str = Field(assignable=True)
 ```
 ## Model Usage
 Models must inherit from `dippy.core.model.Model`. They must also have a series of annotated attributes, they should either be unassigned (`id: int` not `id: int = 0`) or should be assigned to an instance of `dippy.core.model.Field` (`id: int = Field(index=True)`).
@@ -19,7 +19,7 @@ class Channel(Model, cache_type="channel"):
 Cacheable models also need to have at least one attribute assigned a field with index set to `True`. The index fields will be used as the cache index when fetching from, storing in, and updating the cache.
 ```python
 class Channel(Model, cache_type="channel"):
-    id: Snowflake = Field(index=True)
+	id: Snowflake = Field(index=True)
 ```
 It won’t be necessary for the most part to set a cache type. This will be reserved for special cases. Setting an index field is probably a good idea in general just for future convenience.
 ## Field Usage
@@ -44,19 +44,20 @@ channel = Channel({"id": 0, "name": "Example", ...})
 ```
 This will not have access to a cache so some features of models will be broken.
 ## Example
-*From `dippy.core.models.channels`*
+*From `dippy.core.api.models.channels`*
 ```python
 from __future__ import annotations
 from dippy.core.datetime_helpers import datetime
 from dippy.core.enums.channels import ChannelType, PrivacyLevel, VideoQualityMode
-from dippy.core.model import Model, Field
-from dippy.core.models.applications import Application
-from dippy.core.models.guilds import Guild
-from dippy.core.models.messages import Message
-from dippy.core.models.permissions import PermissionOverwrite
-from dippy.core.models.users import User
+from dippy.core.model.models import Model
+from dippy.core.model.fields import Field
 from dippy.core.snowflake import Snowflake
 from typing import Optional
+import dippy.core.api.models.applications as _applications
+import dippy.core.api.models.guilds as _guilds
+import dippy.core.api.models.messages as _messages
+import dippy.core.api.models.permissions as _permissions
+import dippy.core.api.models.users as _users
 
 
 class ThreadMetadata(Model):
@@ -69,7 +70,7 @@ class ThreadMetadata(Model):
 
 class ThreadMember(Model):
     thread: Optional[Channel] = Field(key_name="id", index=True)  # Thread ID
-    user: Optional[User] = Field(key_name="user_id")
+    user: Optional[_users.User] = Field(key_name="user_id")
     join_timestamp: datetime
     flags: int
 
@@ -77,20 +78,20 @@ class ThreadMember(Model):
 class Channel(Model, cache_type="channel"):
     id: Snowflake = Field(index=True)
     type: ChannelType
-    guild: Optional[Guild] = Field(key_name="guild_id")
+    guild: Optional[_guilds.Guild] = Field(key_name="guild_id")
     position: Optional[int]
-    permission_overwrites: Optional[list[PermissionOverwrite]]
+    permission_overwrites: Optional[list[_permissions.PermissionOverwrite]]
     name: Optional[str]
     topic: Optional[str]
     nsfw: bool
-    last_message: Optional[Message] = Field(key_name="last_message_id")
+    last_message: Optional[_messages.Message] = Field(key_name="last_message_id")
     bitrate: Optional[int]
     user_limit: Optional[int]
     rate_limit_per_user: Optional[int]
-    recipients: Optional[list[User]]
+    recipients: Optional[list[_users.User]]
     icon: Optional[str]
-    owner: Optional[User] = Field(key_name="owner_id")
-    application: Optional[Application] = Field(key_name="application_id")
+    owner: Optional[_users.User] = Field(key_name="owner_id")
+    application: Optional[_applications.Application] = Field(key_name="application_id")
     parent: Optional[Channel] = Field(key_name="parent_id")
     last_pin_timestamp: Optional[datetime]
     rtc_region: Optional[str]
@@ -105,7 +106,7 @@ class Channel(Model, cache_type="channel"):
 
 class Stage(Model, cach_type="channel"):
     id: Snowflake = Field(index=True)
-    guild: Guild = Field(key_name="guild_id")
+    guild: _guilds.Guild = Field(key_name="guild_id")
     channel: Channel = Field(key_name="channel_id")
     topic: str
     privacy_level: PrivacyLevel
